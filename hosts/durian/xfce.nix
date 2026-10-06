@@ -13,11 +13,12 @@
       foliate
       font-manager
       gimp-with-plugins
-      gnome.file-roller
-      gnome.gnome-disk-utility
+      gtk2
+      file-roller
+      gnome-disk-utility
       inkscape-with-extensions
       libqalculate
-      libreoffice
+      libwnck
       orca
       pavucontrol
       qalculate-gtk
@@ -28,31 +29,35 @@
       xcolor
       xdo
       xdotool
-      xfce.catfish
-      xfce.gigolo
-      xfce.orage
-      xfce.xfburn
-      xfce.xfce4-appfinder
-      xfce.xfce4-clipman-plugin
-      xfce.xfce4-cpugraph-plugin
-      xfce.xfce4-dict
-      xfce.xfce4-fsguard-plugin
-      xfce.xfce4-genmon-plugin
-      xfce.xfce4-netload-plugin
-      xfce.xfce4-panel
-      xfce.xfce4-pulseaudio-plugin
-      xfce.xfce4-systemload-plugin
-      xfce.xfce4-weather-plugin
-      xfce.xfce4-whiskermenu-plugin
-      xfce.xfce4-xkb-plugin
-      xfce.xfdashboard
-      xorg.xev
+      catfish
+      gigolo
+      orage
+      xfburn
+      xfce4-appfinder
+      xfce4-clipman-plugin
+      xfce4-cpugraph-plugin
+      xfce4-dict
+      xfce4-fsguard-plugin
+      xfce4-genmon-plugin
+      xfce4-netload-plugin
+      xfce4-panel
+      xfce4-panel-profiles
+      xfce4-pulseaudio-plugin
+      xfce4-systemload-plugin
+      xfce4-weather-plugin
+      xfce4-whiskermenu-plugin
+      xfce4-xkb-plugin
+      xev
       xsel
       xtitle
-      xwinmosaic
-      zuki-themes
+
+      libsForQt5.qt5ct
+      libsForQt5.qtstyleplugin-kvantum
+      qt6Packages.qt6ct
     ];
   };
+
+  environment.variables.QT_QPA_PLATFORMTHEME = "qt5ct";
 
   hardware = {
     bluetooth.enable = true;
@@ -66,7 +71,7 @@
     };
     thunar = {
       enable = true;
-      plugins = with pkgs.xfce; [
+      plugins = with pkgs; [
         thunar-archive-plugin
         thunar-media-tags-plugin
         thunar-volman
@@ -77,6 +82,10 @@
   security.pam.services.gdm.enableGnomeKeyring = true;
 
   services = {
+    displayManager.sddm = {
+      enable = true;
+      wayland.enable = false;
+    };
     blueman.enable = true;
     gnome.gnome-keyring.enable = true;
     pipewire = {
@@ -92,18 +101,7 @@
       excludePackages = with pkgs; [
         xterm
       ];
-      displayManager = {
-        lightdm = {
-          enable = true;
-          greeters.slick = {
-            enable = true;
-            theme.name = "Zukitre-dark";
-          };
-        };
-      };
       desktopManager.xfce.enable = true;
     };
   };
-
-  sound.enable = true;
 }

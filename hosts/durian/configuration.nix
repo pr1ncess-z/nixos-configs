@@ -1,4 +1,4 @@
-{ config, lib, inputs, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   nixpkgs.config.allowUnfree = true;
@@ -6,7 +6,8 @@
   imports =
     [
       ./hardware-configuration.nix
-      inputs.noctalia.nixosModules.default
+      # ./hyprland.nix
+      ./xfce.nix
     ];
 
   boot.loader = {
@@ -154,12 +155,7 @@
   programs.thunderbird.enable = true;
 
   programs.nix-ld.enable = true;
-  programs.noctalia = {
-    enable = true;
-    recommendedServices.enable = true;
-    systemd.enable = true;
-  };
-  # programs.waybar.enable = true;
+  
   programs.zsh = {
     enable = true;
     enableBashCompletion = true;
@@ -187,6 +183,49 @@
   services.dbus.enable = true;
   services.udisks2.enable = true;
   services.resolved.enable = true;
+  services.flatpak.enable = true;
+  services.picom = {
+    enable = true;
+    backend = "glx";
+    vSync = false;
+
+    fade = true;
+    fadeDelta = 5;
+
+    shadow = false;
+    shadowOpacity = 0.6;
+    shadowExclude = [
+      "name = 'Notification'"
+      "name = 'xfce4-notifyd'"
+      "_GTK_FRAME_EXTENTS@:c"
+    ];
+
+    settings = {
+      "shadow-radius" = 2;
+      "corner-radius" = 1;
+      "rounded-corners-exclude" = [
+        "window_type = 'dock'"      # drop this line if you want a rounded panel
+        "window_type = 'desktop'"
+      ];
+      # "blur" = {
+      #   method = "dual_kawase";
+      #   strength = 5;
+      # };
+      # "blur-background-exclude" = [
+      #   "window_type = 'dock'"
+      #   "window_type = 'desktop'"
+      # ];
+      "wintypes" = {
+        dock          = { shadow = false; };   # keep the XFCE panel flat
+        menu          = { shadow = false; };
+        dropdown_menu = { shadow = false; };
+        popup_menu    = { shadow = false; };
+        tooltip       = { fade = true; shadow = false; opacity = 0.90; };
+        notification  = { fade = true; shadow = false; };
+      };
+      # "opacity-rule" = [ "92:class_g = 'Thunar'" ];
+    };
+  };
   services.tailscale = {
     enable = true;
     authKeyFile = "/var/lib/tailscale-key";
@@ -208,7 +247,21 @@
     grim slurp hyprpicker wl-clipboard tesseract imagemagick zbar curl
     translate-shell wl-screenrec ffmpeg gifski jq
     python3 python314Packages.pygobject3
+    euro-office-desktopeditors
+    distrobox
+    boxbuddy
+    godot
+    unzip
+    ntfs3g
+    gparted
+    onedrivegui
+    xiccd
+    skippy-xd
+    rofi
+    v4l-utils
+    pdfchain
     p7zip
+    deadlock-mod-manager
     softmaker-office
     bitwarden-cli
     neomutt
@@ -225,7 +278,6 @@
     foliate
     auto-cpufreq
     dpkg
-    albert
     wine
     winetricks
     winePackages.waylandFull
@@ -236,7 +288,6 @@
     luaPackages.tree-sitter-cli
     ddcutil
     qbittorrent
-    peazip
     rar
     ripgrep
     alacritty
@@ -252,7 +303,6 @@
     helix
     lutris
     pi-coding-agent
-    wezterm
     ungoogled-chromium
     onlyoffice-desktopeditors
     nixd
@@ -289,7 +339,7 @@
 
   services.xserver = {
       videoDrivers = [ 
-        "modesetting"
+        # "modesetting"
         "nvidia" 
       ];
   };
@@ -314,9 +364,24 @@
     pulse.enable = true;
     jack.enable = true;
   };
+  services.geoclue2.enable = true;
+  services.redshift = {
+    enable = true;
+    temperature = {
+      day = 6500;
+      night = 3200;
+    };
+    provider = "geoclue2";
+    # latitude = "40.6501";
+    # longitude = "-73.94958";
+  };
   services.udev.extraRules = ''
     SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="0337", TAG+="uaccess" 
   '';
+  services.onedrive.enable = true;
+  virtualisation.podman = {
+    enable = true;
+  };
 
   security.polkit.enable = true;
 

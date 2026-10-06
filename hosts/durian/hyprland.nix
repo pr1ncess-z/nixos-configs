@@ -1,6 +1,9 @@
-{ pkgs, ...}:
+{ pkgs, inputs, ...}:
 
 {
+  imports = [
+    inputs.noctalia.nixosModules.default
+  ];
   programs.hyprland = {
     enable = true;
     withUWSM = true;
@@ -54,5 +57,11 @@
       # qt6Packages.qtstyleplugin-kvantum
       # kdePackages.qtstyleplugin-kvantum
      ];
+  };
+
+  programs.noctalia = {
+    enable = true;
+    recommendedServices.enable = true;
+    systemd.enable = true;
   };
 }
