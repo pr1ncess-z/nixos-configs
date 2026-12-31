@@ -367,11 +367,14 @@
     enable = true;
     temperature = {
       day = 6500;
-      night = 3200;
+      night = 3000;
     };
-    provider = "geoclue2";
-    # latitude = "40.6501";
-    # longitude = "-73.94958";
+  };
+  # geoclue can't locate this machine (wired, no wifi APs to scan), so use a fixed location
+  location = {
+    provider = "manual";
+    latitude = 40.6501;
+    longitude = -73.94958;
   };
   services.udev.extraRules = ''
     SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="0337", TAG+="uaccess" 
