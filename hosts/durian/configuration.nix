@@ -14,6 +14,7 @@
       # ./hyprland.nix
       ./xfce.nix
       inputs.silentSDDM.nixosModules.default
+      inputs.sonora.nixosModules.default
     ];
 
   boot.loader = {
@@ -142,6 +143,9 @@
   # ssbm.cache.enable = true;
   # ssbm.gcc.oc-kmod.enable = true; 
   programs.vim = {
+    enable = true;
+  };
+  programs.sonora = {
     enable = true;
   };
   programs.silentSDDM = {
