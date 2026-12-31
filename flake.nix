@@ -6,7 +6,11 @@
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     # nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     pi.url = "github:lukasl-dev/pi.nix";
+    
+    slippi.url = "github:lytedev/slippi-nix";
+    slippi.inputs.nixpkgs.follows = "nixpkgs";
 
+    
 
     cachyos-settings = {
       url = "github:Daaboulex/cachyos-settings-nix";
@@ -29,9 +33,48 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, chaotic, ... } @ inputs:
+  outputs = { self, nixpkgs, home-manager, chaotic, slippi, ... } @ inputs:
   let
     system = "x86_64-linux";
+    pkgs = nixpkgs.legacyPackages.${system};
+
+    # slippi-nix's common.nix and nixpkgs' appimage-run both leave libgpg-error
+    # out of their FHS envs, but the bundled libgcrypt.so.20 needs it: Dolphin
+    # dies with exit 127 and the launcher reports "Required libraries for
+    # launching Dolphin may be missing". The dip below wraps the nix-packaged
+    # AppImages, and the overlay below fixes appimage-run which runs the
+    # GitHub-downloaded ones.
+    # shortcut: drop once slippi-nix adds libgpg-error itself AND nixpkgs'
+    # appimage-run adds it to extraPkgs.
+    appimageTools = pkgs.appimageTools // {
+      wrapType2 = args:
+        pkgs.appimageTools.wrapType2 (args // {
+          extraPkgs = p: (args.extraPkgs or (_: [ ])) p ++ [ p.libgpg-error ];
+        });
+    };
+    slippiSrc = slippi.outPath;
+    slippiSources = pkgs.callPackage "${slippiSrc}/_sources/generated.nix" { };
+    slippiPackages = {
+      slippi-launcher = pkgs.callPackage "${slippiSrc}/packages/slippi-launcher.nix" {
+        inherit appimageTools;
+        source = slippiSources.launcher;
+      };
+      slippi-netplay = pkgs.callPackage "${slippiSrc}/packages/slippi-netplay.nix" {
+        inherit appimageTools;
+        source = slippiSources.netplay;
+      };
+      slippi-netplay-beta = pkgs.callPackage "${slippiSrc}/packages/slippi-netplay-beta.nix" {
+        inherit appimageTools;
+        source = slippiSources.netplay-beta;
+      };
+      slippi-playback = pkgs.callPackage "${slippiSrc}/packages/slippi-playback.nix" {
+        inherit appimageTools;
+        source = slippiSources.playback;
+      };
+    };
+    slippi-launcher-desktop = pkgs.callPackage "${slippiSrc}/packages/slippi-launcher-desktop.nix" (
+      slippiPackages // { inherit (pkgs) formats; }
+    );
   in
   {
     nixosConfigurations.nixos-durian = nixpkgs.lib.nixosSystem {
@@ -43,6 +86,14 @@
             {
               nixpkgs.overlays = [
                 inputs.pi.overlays.default
+
+                # appimage-run's FHS env lacks libgpg-error, which the
+                # Dolphin AppImages downloaded by slippi-launcher need at runtime.
+                (final: prev: {
+                  appimage-run = prev.appimage-run.override {
+                    extraPkgs = pkgs: [ pkgs.libgpg-error ];
+                  };
+                })
               ];
             }
         )
@@ -54,6 +105,12 @@
 
         chaotic.nixosModules.default
         inputs.cachyos-settings.nixosModules.default
+        slippi.nixosModules.default
+        {
+          environment.systemPackages = [
+            slippi-launcher-desktop
+          ];
+        }
 
         home-manager.nixosModules.home-manager
         {

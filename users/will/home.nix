@@ -141,4 +141,66 @@
       }
     ];
   };
+
+  # xfwm4's default "xpresent" vblank mode gave Slippi Dolphin uneven frame
+  # pacing (choppy at a steady 60 FPS) on NVIDIA; "glx" fixed it.
+  # unredirect_overlays lets fullscreen windows (Dolphin) bypass the compositor.
+  # Takes effect at next login or after `xfwm4 --replace`.
+  xfconf.settings.xfwm4 = {
+    "general/vblank_mode" = "glx";
+    "general/unredirect_overlays" = true;
+  };
+
+  # NVIDIA's driver-level vsync (SyncToVBlank) defaults back ON at every X
+  # restart, and it was targeting a single display, so Dolphin's frame pacing
+  # got clocked by a monitor the game wasn't rendering on -- micro stutter plus
+  # a frame of latency. Dolphin's own VSync is already off in GFX.ini; this
+  # keeps the driver from re-enabling its own on each login.
+  # Nothing loaded ~/.nvidia-settings-rc at session start before this.
+  xdg.configFile."autostart/00-nvidia-no-vsync.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=NVIDIA: driver vsync off
+    Comment=Keep SyncToVBlank off so Dolphin frame pacing is not tied to another display
+    Exec=nvidia-settings -a SyncToVBlank=0
+    Terminal=false
+    NoDisplay=true
+    X-GNOME-Autostart-enabled=true
+  '';
+
+  # G-SYNC/VRR: off for everything by default, on only for games listed below.
+  # With VRR on, the xfwm4 compositor let the idle desktop fall toward the
+  # monitor's 48 Hz floor, so the cursor was choppy unless something was
+  # rendering. (NVIDIA's built-in profile exempts "xfwm4", but on NixOS the
+  # process is ".xfwm4-wrapped", so that rule never matched.)
+  #
+  # The nvidia-settings master switch AllowVRR must stay at its default (1);
+  # with it at 0 no per-app setting can turn VRR back on.
+  # In this file the first matching rule wins, and it beats NVIDIA's built-in
+  # profiles, so the opt-in rules go before the catch-all.
+  # Applies to processes started after the change (re-login for xfwm4).
+  #
+  # To opt a game in, add a pattern:
+  #   native Linux game:  { feature = "procname"; matches = "game_binary"; }
+  #   Proton/Wine game:   { feature = "cmdline";  matches = "Game.exe"; }
+  # Or, for an OpenGL game only, Steam launch options: __GL_VRR_ALLOWED=1 %command%
+  home.file.".nv/nvidia-application-profiles-rc".text =
+    let
+      vrrGames = [
+        { feature = "cmdline"; matches = "deadlock.exe"; }  # Deadlock (Proton)
+      ];
+      vrr = on: [
+        { key = "GLVRRAllowed"; value = on; }
+        { key = "VKDirectGSYNCAllowed"; value = on; }
+        { key = "VKDirectGSYNCCompatibleAllowed"; value = on; }
+      ];
+    in builtins.toJSON {
+      profiles = [
+        { name = "VRR on"; settings = vrr true; }
+        { name = "VRR off"; settings = vrr false; }
+      ];
+      rules =
+        map (pattern: { inherit pattern; profile = "VRR on"; }) vrrGames
+        ++ [{ pattern = { feature = "true"; matches = ""; }; profile = "VRR off"; }];
+    };
 }
