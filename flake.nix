@@ -4,15 +4,9 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    # nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     pi.url = "github:lukasl-dev/pi.nix";
 
-    # hyprland.url = "github:hyprwm/Hyprland";
-    # hyprland-contrib.url = "github:hyprwm/contrib";
-    
-    noctalia = {
-      url = "github:noctalia-dev/noctalia/cachix";
-    };
 
     cachyos-settings = {
       url = "github:Daaboulex/cachyos-settings-nix";
@@ -35,7 +29,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, chaotic, nix-cachyos-kernel, ... } @ inputs:
+  outputs = { self, nixpkgs, home-manager, chaotic, ... } @ inputs:
   let
     system = "x86_64-linux";
   in
@@ -48,15 +42,6 @@
           { pkgs, inputs, ... }:
             {
               nixpkgs.overlays = [
-                # Use the exact nixpkgs revision as defined in this repo to ensure binary cache hits.
-                nix-cachyos-kernel.overlays.pinned
-
-                # Alternatively, use nixpkgs from your environment, nixpkgs.config will apply.
-                # Note: may not hit binary cache; kernel will need to be built locally.
-                # Only use one of the two overlays!
-                # nix-cachyos-kernel.overlays.default
-
-                
                 inputs.pi.overlays.default
               ];
             }
@@ -90,7 +75,7 @@
       "https://nix-community.cachix.org"
       "https://yazi.cachix.org"
       "https://hyprland.cachix.org"
-      "https://attic.xuyh0120.win/lantian"
+      # "https://attic.xuyh0120.win/lantian"
       "https://noctalia.cachix.org"
       "https://pi.cachix.org"
     ];
@@ -100,7 +85,7 @@
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "yazi.cachix.org-1:Dcdz63NZKfvUCbDGngQDAZq6kOroIrFoyO064uvLh8k="
       "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
-      "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
+      # "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       "pi.cachix.org-1:lGeoGJaZ5ZDabuRzkcD5EBTNnDM4HJ1vqeOxlWk1Flk="
     ];

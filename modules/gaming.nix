@@ -1,11 +1,14 @@
 { config, pkgs, ... }:
 
 {
-  boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-x86_64-v4;
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+  # pkgs.cachyosKernels.linuxPackages-cachyos-latest-x86_64-v4;
 
   # ── sched-ext BPF scheduler ──
-  services.scx.enable = true;
-  services.scx.scheduler = "scx_bpfland";
+  services.scx-loader = {
+    enable = true;
+    config.default_sched = "scx_bpfland";
+  };
 
   # ── Gaming-specific kernel params (not in cachyos-settings) ──
   boot.kernelParams = [

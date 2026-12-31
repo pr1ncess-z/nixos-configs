@@ -1,7 +1,12 @@
 { config, lib, pkgs, ... }:
 
 {
-  nixpkgs.config.allowUnfree = true;
+  nixpkgs.config = {
+    allowUnfree = true;
+    # Something in this config still pulls gtk2, which nixpkgs now marks broken.
+    # shortcut: find and migrate the gtk2 consumer before NixOS 27.05 removes it.
+    problems.handlers."gtk+".broken = "warn";
+  };
 
   imports =
     [
@@ -283,7 +288,7 @@
     winePackages.waylandFull
     winePackages.full
     wineWow64Packages.stableFull
-    # linuxKernel.packages.linux_7_1.gcadapter-oc-kmod
+    # linuxKernel.packages.linux_7_2.gcadapter-oc-kmod
     flameshot
     luaPackages.tree-sitter-cli
     ddcutil
