@@ -223,6 +223,7 @@
     translate-shell wl-screenrec ffmpeg gifski jq
     python3 python314Packages.pygobject3
     euro-office-desktopeditors
+    inputs.twintaillauncher.packages.${pkgs.stdenv.hostPlatform.system}.default
     (pkgs.callPackage ../../pkgs/claude-desktop/package.nix { })
     distrobox
     boxbuddy
