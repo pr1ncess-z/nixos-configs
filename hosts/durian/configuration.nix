@@ -395,27 +395,27 @@
     paratype-pt-sans
     paratype-pt-serif
     paratype-pt-mono
-    ucs-fonts
     open-fonts
   ];
   fonts.enableDefaultPackages = true;
   
   fonts.fontconfig = {
     enable = true;
+    allowBitmaps = false;
     antialias = true;
     subpixel.rgba = "rgb";
     subpixel.lcdfilter = "default";
     cache32Bit = true;
-    useEmbeddedBitmaps = true;
+    useEmbeddedBitmaps = false;
     hinting = {
       enable = true;
       style = "slight";
       autohint = true;
     };
     defaultFonts = {
-      sansSerif = [ "Noto Sans" ];
+      sansSerif = [ "Noto Sans CJK JP" "Noto Sans" "Noto Color Emoji" ];
       serif = [ "Noto Serif" ];
-      monospace = [ "FiraCode Nerd Font" "Noto Sans Mono" ];
+      monospace = [ "FiraCode Nerd Font" "Noto Sans Mono CJK JP" "Noto Sans Mono" "Noto Color Emoji" ];
       emoji     = [ "Noto Color Emoji" ];
     };
   };
@@ -423,7 +423,7 @@
     <?xml version="1.0"?>
     <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
     <fontconfig>
-      <dir>/home/will/local/share/fonts</dir>
+      <dir>/home/will/.local/share/fonts</dir>
       <match target="pattern">
         <test name="family">
           <string>system-ui</string>
