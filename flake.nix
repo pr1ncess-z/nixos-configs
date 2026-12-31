@@ -3,14 +3,26 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    flake-utils.url = "github:numtide/flake-utils";
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     # nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     pi.url = "github:lukasl-dev/pi.nix";
+    
+    sonora.url = "github:sonorahq/sonora/stable";
     
     slippi.url = "github:lytedev/slippi-nix";
     slippi.inputs.nixpkgs.follows = "nixpkgs";
 
     
+    twintaillauncher = {
+      url = "github:axioncs/twintaillauncher-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    
+    silentSDDM = {
+       url = "github:uiriansan/SilentSDDM";
+       inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     cachyos-settings = {
       url = "github:Daaboulex/cachyos-settings-nix";
@@ -135,6 +147,7 @@
       # "https://attic.xuyh0120.win/lantian"
       "https://noctalia.cachix.org"
       "https://pi.cachix.org"
+      "https://sonora.cachix.org"
     ];
     extra-trusted-public-keys = [
       "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk="
@@ -145,6 +158,7 @@
       # "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       "pi.cachix.org-1:lGeoGJaZ5ZDabuRzkcD5EBTNnDM4HJ1vqeOxlWk1Flk="
+      "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q="
     ];
   };
 }

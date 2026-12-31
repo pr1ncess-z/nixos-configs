@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ inputs, config, lib, pkgs, ... }:
 
 {
   nixpkgs.config = {
@@ -13,6 +13,8 @@
       ./hardware-configuration.nix
       # ./hyprland.nix
       ./xfce.nix
+      inputs.silentSDDM.nixosModules.default
+      inputs.sonora.nixosModules.default
     ];
 
   boot.loader = {
@@ -130,8 +132,10 @@
     enable = true;
     type = "fcitx5";
     fcitx5.addons = with pkgs; [
-      fcitx5-mozc
       fcitx5-gtk
+      fcitx5-mozc
+      # fcitx5-chinese-addons
+      qt6Packages.fcitx5-chinese-addons
     ];
   };
 
@@ -142,6 +146,16 @@
   # ssbm.gcc.oc-kmod.enable = true; 
   programs.vim = {
     enable = true;
+  };
+  programs.sonora = {
+    enable = true;
+  };
+  programs.silentSDDM = {
+    enable = true;
+    theme = "default";
+    profileIcons = {
+      will = "/home/will/.face.icon";
+    };
   };
   programs.solaar = {
     enable = true;
@@ -181,10 +195,13 @@
     enableSSHSupport = true;
   };
   programs.dconf.enable = true;
+  programs.geary.enable = true;
 
   xdg.menus.enable = true;
   
   # Ensure system d-bus and XDG features integrate correctly
+  services.gnome.evolution-data-server.enable = true;
+  services.gnome.glib-networking.enable = true;
   services.dbus.enable = true;
   services.udisks2.enable = true;
   services.resolved.enable = true;
@@ -205,15 +222,29 @@
   boot.initrd.systemd.network.wait-online.enable = false;
 
   environment.systemPackages = with pkgs; [
- 
-    # TODO: Figure out what required this
+     # TODO: Figure out what required this
     grim slurp hyprpicker wl-clipboard tesseract imagemagick zbar curl
     translate-shell wl-screenrec ffmpeg gifski jq
     python3 python314Packages.pygobject3
     euro-office-desktopeditors
+    inputs.twintaillauncher.packages.${pkgs.stdenv.hostPlatform.system}.default
+    (pkgs.callPackage ../../pkgs/claude-desktop/package.nix { })
+    nicotine-plus
+    opencode-desktop
+    opencode-claude-auth
+    claude-code
+    mcomix
     distrobox
+    pspp
+    mkchromecast
+    airplay-cli
+    tmux
+    ticktick
+    lm_sensors
+    chafa
+    fan2go
     boxbuddy
-    godot
+    # godot
     unzip
     ntfs3g
     gparted
@@ -227,6 +258,7 @@
     deadlock-mod-manager
     softmaker-office
     bitwarden-cli
+    bitwarden-desktop
     neomutt
     ghostty
     zoom-us
@@ -262,8 +294,11 @@
     cifs-utils
     altus
     bun
+    fnm
     nodejs
     helix
+    zed-editor-fhs
+    vscode-fhs
     lutris
     pi-coding-agent
     ungoogled-chromium
