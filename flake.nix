@@ -11,6 +11,10 @@
     slippi.inputs.nixpkgs.follows = "nixpkgs";
 
     
+    silentSDDM = {
+       url = "github:uiriansan/SilentSDDM";
+       inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     cachyos-settings = {
       url = "github:Daaboulex/cachyos-settings-nix";

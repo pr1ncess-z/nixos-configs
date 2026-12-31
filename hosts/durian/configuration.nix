@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ inputs, config, lib, pkgs, ... }:
 
 {
   nixpkgs.config = {
@@ -13,6 +13,7 @@
       ./hardware-configuration.nix
       # ./hyprland.nix
       ./xfce.nix
+      inputs.silentSDDM.nixosModules.default
     ];
 
   boot.loader = {
@@ -142,6 +143,13 @@
   # ssbm.gcc.oc-kmod.enable = true; 
   programs.vim = {
     enable = true;
+  };
+  programs.silentSDDM = {
+    enable = true;
+    theme = "default";
+    profileIcons = {
+      will = "/home/will/.face.icon";
+    };
   };
   programs.solaar = {
     enable = true;
