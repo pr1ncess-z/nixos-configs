@@ -141,4 +141,30 @@
       }
     ];
   };
+
+  # xfwm4's default "xpresent" vblank mode gave Slippi Dolphin uneven frame
+  # pacing (choppy at a steady 60 FPS) on NVIDIA; "glx" fixed it.
+  # unredirect_overlays lets fullscreen windows (Dolphin) bypass the compositor.
+  # Takes effect at next login or after `xfwm4 --replace`.
+  xfconf.settings.xfwm4 = {
+    "general/vblank_mode" = "glx";
+    "general/unredirect_overlays" = true;
+  };
+
+  # NVIDIA's driver-level vsync (SyncToVBlank) defaults back ON at every X
+  # restart, and it was targeting a single display, so Dolphin's frame pacing
+  # got clocked by a monitor the game wasn't rendering on -- micro stutter plus
+  # a frame of latency. Dolphin's own VSync is already off in GFX.ini; this
+  # keeps the driver from re-enabling its own on each login.
+  # Nothing loaded ~/.nvidia-settings-rc at session start before this.
+  xdg.configFile."autostart/00-nvidia-no-vsync.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=NVIDIA: driver vsync off
+    Comment=Keep SyncToVBlank off so Dolphin frame pacing is not tied to another display
+    Exec=nvidia-settings -a SyncToVBlank=0
+    Terminal=false
+    NoDisplay=true
+    X-GNOME-Autostart-enabled=true
+  '';
 }

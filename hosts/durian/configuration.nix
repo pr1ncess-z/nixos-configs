@@ -189,48 +189,6 @@
   services.udisks2.enable = true;
   services.resolved.enable = true;
   services.flatpak.enable = true;
-  services.picom = {
-    enable = true;
-    backend = "glx";
-    vSync = false;
-
-    fade = true;
-    fadeDelta = 5;
-
-    shadow = false;
-    shadowOpacity = 0.6;
-    shadowExclude = [
-      "name = 'Notification'"
-      "name = 'xfce4-notifyd'"
-      "_GTK_FRAME_EXTENTS@:c"
-    ];
-
-    settings = {
-      "shadow-radius" = 2;
-      "corner-radius" = 1;
-      "rounded-corners-exclude" = [
-        "window_type = 'dock'"      # drop this line if you want a rounded panel
-        "window_type = 'desktop'"
-      ];
-      # "blur" = {
-      #   method = "dual_kawase";
-      #   strength = 5;
-      # };
-      # "blur-background-exclude" = [
-      #   "window_type = 'dock'"
-      #   "window_type = 'desktop'"
-      # ];
-      "wintypes" = {
-        dock          = { shadow = false; };   # keep the XFCE panel flat
-        menu          = { shadow = false; };
-        dropdown_menu = { shadow = false; };
-        popup_menu    = { shadow = false; };
-        tooltip       = { fade = true; shadow = false; opacity = 0.90; };
-        notification  = { fade = true; shadow = false; };
-      };
-      # "opacity-rule" = [ "92:class_g = 'Thunar'" ];
-    };
-  };
   services.tailscale = {
     enable = true;
     authKeyFile = "/var/lib/tailscale-key";
