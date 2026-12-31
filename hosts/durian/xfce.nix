@@ -43,6 +43,7 @@
       xfce4-panel
       xfce4-panel-profiles
       xfce4-pulseaudio-plugin
+      xfce4-sensors-plugin
       xfce4-systemload-plugin
       xfce4-weather-plugin
       xfce4-whiskermenu-plugin
