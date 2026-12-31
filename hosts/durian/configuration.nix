@@ -223,6 +223,7 @@
     translate-shell wl-screenrec ffmpeg gifski jq
     python3 python314Packages.pygobject3
     euro-office-desktopeditors
+    (pkgs.callPackage ../../pkgs/claude-desktop/package.nix { })
     distrobox
     boxbuddy
     godot
