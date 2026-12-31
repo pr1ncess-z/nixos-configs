@@ -323,6 +323,9 @@
     kdePackages.ktorrent
   ];
   users.defaultUserShell = pkgs.zsh;
+  users.users."will".openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPORip9aqtBUmM+X3XBwOhuJBr8J2Qkz1CyEC1xgGY8K wil@pr1ncess.net"
+  ];
   environment.shells = with pkgs; [ zsh ];
 
   environment.sessionVariables = {
