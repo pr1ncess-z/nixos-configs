@@ -323,6 +323,9 @@
     kdePackages.ktorrent
   ];
   users.defaultUserShell = pkgs.zsh;
+  users.users."will".openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPORip9aqtBUmM+X3XBwOhuJBr8J2Qkz1CyEC1xgGY8K wil@pr1ncess.net"
+  ];
   environment.shells = with pkgs; [ zsh ];
 
   environment.sessionVariables = {
@@ -367,11 +370,14 @@
     enable = true;
     temperature = {
       day = 6500;
-      night = 3200;
+      night = 3000;
     };
-    provider = "geoclue2";
-    # latitude = "40.6501";
-    # longitude = "-73.94958";
+  };
+  # geoclue can't locate this machine (wired, no wifi APs to scan), so use a fixed location
+  location = {
+    provider = "manual";
+    latitude = 40.6501;
+    longitude = -73.94958;
   };
   services.udev.extraRules = ''
     SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="0337", TAG+="uaccess" 
@@ -395,27 +401,27 @@
     paratype-pt-sans
     paratype-pt-serif
     paratype-pt-mono
-    ucs-fonts
     open-fonts
   ];
   fonts.enableDefaultPackages = true;
   
   fonts.fontconfig = {
     enable = true;
+    allowBitmaps = false;
     antialias = true;
     subpixel.rgba = "rgb";
     subpixel.lcdfilter = "default";
     cache32Bit = true;
-    useEmbeddedBitmaps = true;
+    useEmbeddedBitmaps = false;
     hinting = {
       enable = true;
       style = "slight";
       autohint = true;
     };
     defaultFonts = {
-      sansSerif = [ "Noto Sans" ];
+      sansSerif = [ "Noto Sans CJK JP" "Noto Sans" "Noto Color Emoji" ];
       serif = [ "Noto Serif" ];
-      monospace = [ "FiraCode Nerd Font" "Noto Sans Mono" ];
+      monospace = [ "FiraCode Nerd Font" "Noto Sans Mono CJK JP" "Noto Sans Mono" "Noto Color Emoji" ];
       emoji     = [ "Noto Color Emoji" ];
     };
   };
@@ -423,7 +429,7 @@
     <?xml version="1.0"?>
     <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
     <fontconfig>
-      <dir>/home/will/local/share/fonts</dir>
+      <dir>/home/will/.local/share/fonts</dir>
       <match target="pattern">
         <test name="family">
           <string>system-ui</string>
