@@ -167,4 +167,40 @@
     NoDisplay=true
     X-GNOME-Autostart-enabled=true
   '';
+
+  # G-SYNC/VRR: off for everything by default, on only for games listed below.
+  # With VRR on, the xfwm4 compositor let the idle desktop fall toward the
+  # monitor's 48 Hz floor, so the cursor was choppy unless something was
+  # rendering. (NVIDIA's built-in profile exempts "xfwm4", but on NixOS the
+  # process is ".xfwm4-wrapped", so that rule never matched.)
+  #
+  # The nvidia-settings master switch AllowVRR must stay at its default (1);
+  # with it at 0 no per-app setting can turn VRR back on.
+  # In this file the first matching rule wins, and it beats NVIDIA's built-in
+  # profiles, so the opt-in rules go before the catch-all.
+  # Applies to processes started after the change (re-login for xfwm4).
+  #
+  # To opt a game in, add a pattern:
+  #   native Linux game:  { feature = "procname"; matches = "game_binary"; }
+  #   Proton/Wine game:   { feature = "cmdline";  matches = "Game.exe"; }
+  # Or, for an OpenGL game only, Steam launch options: __GL_VRR_ALLOWED=1 %command%
+  home.file.".nv/nvidia-application-profiles-rc".text =
+    let
+      vrrGames = [
+        { feature = "cmdline"; matches = "deadlock.exe"; }  # Deadlock (Proton)
+      ];
+      vrr = on: [
+        { key = "GLVRRAllowed"; value = on; }
+        { key = "VKDirectGSYNCAllowed"; value = on; }
+        { key = "VKDirectGSYNCCompatibleAllowed"; value = on; }
+      ];
+    in builtins.toJSON {
+      profiles = [
+        { name = "VRR on"; settings = vrr true; }
+        { name = "VRR off"; settings = vrr false; }
+      ];
+      rules =
+        map (pattern: { inherit pattern; profile = "VRR on"; }) vrrGames
+        ++ [{ pattern = { feature = "true"; matches = ""; }; profile = "VRR off"; }];
+    };
 }
